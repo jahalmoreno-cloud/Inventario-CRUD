@@ -1,26 +1,26 @@
 <?php
 
-namespace App\Models;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-
-class Producto_Tienda extends Model
+return new class extends Migration
 {
-    use HasFactory;
-
-    protected $table = 'Productos__tiendas';
-
-    protected $fillable = [
-        'store_id',
-        'nombre',
-        'precio',
-        'stock',
-        'activo',
-    ];
-
-    public function store()
+    public function up(): void
     {
-        return $this->belongsTo(Store::class, 'store_id');
+        Schema::create('productos__tiendas', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('store_id')->constrained('stores')->cascadeOnDelete();
+            $table->string('nombre');
+            $table->decimal('precio', 10, 2);
+            $table->integer('stock');
+            $table->boolean('activo')->default(true);
+            $table->timestamps();
+        });
     }
-}
+
+    public function down(): void
+    {
+        Schema::dropIfExists('productos__tiendas');
+    }
+};
