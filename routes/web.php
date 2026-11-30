@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProductostiendaController;
 use App\Http\Controllers\StoreController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 // Rutas públicas de autenticación
@@ -11,13 +12,15 @@ Route::get('/login', [AuthController::class, 'showLogin'])->name('login.form');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-// Rutas exclusivas para Administrador (crear, editar y eliminar tiendas)
+// Rutas exclusivas para Administrador (tiendas y gestión de usuarios/admins)
 Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('stores/create', [StoreController::class, 'create'])->name('stores.create');
     Route::post('stores', [StoreController::class, 'store'])->name('stores.store');
     Route::get('stores/{store}/edit', [StoreController::class, 'edit'])->name('stores.edit');
     Route::put('stores/{store}', [StoreController::class, 'update'])->name('stores.update');
     Route::delete('stores/{store}', [StoreController::class, 'destroy'])->name('stores.destroy');
+
+    Route::resource('users', UserController::class)->except(['show']);
 });
 
 // Rutas compartidas entre Administrador y Vendedor (ver tiendas y agregar productos)
