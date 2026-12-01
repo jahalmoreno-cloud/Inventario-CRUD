@@ -6,7 +6,9 @@ use App\Models\Store;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
@@ -43,20 +45,27 @@ class AuthController extends Controller
         if (Auth::check()) {
             return $this->redirectByRole(Auth::user());
         }
-        $stores = Store::orderBy('nombre_tienda')->get();
-        return view('auth.register', compact('stores'));
+        return view('auth.register');
     }
 
     public function register(Request $request)
     {
-        $validated = $request->validate([
+        $rules = [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
             'role' => ['required', Rule::in(['admin', 'vendedor'])],
             'admin_code' => ['nullable', 'string'],
-            'store_id' => ['nullable', 'exists:stores,id'],
-        ]);
+        ];
+
+        if ($request->input('role') === 'vendedor') {
+            $rules['Nombre_Tienda'] = ['required', 'string', 'max:100'];
+            $rules['tipo_tienda'] = ['required', 'string', 'max:100'];
+            $rules['Direccion'] = ['required', 'string', 'max:200'];
+            $rules['Telefono'] = ['nullable', 'string', 'max:20'];
+        }
+
+        $validated = $request->validate($rules);
 
         if ($validated['role'] === 'admin') {
             if (($validated['admin_code'] ?? '') !== self::ADMIN_SECRET_CODE) {
@@ -66,25 +75,42 @@ class AuthController extends Controller
                         'admin_code' => 'Contraseña de autorización incorrecta. Solo puedes registrarte como Vendedor o ingresar la clave válida de Administrador.',
                     ]);
             }
-            $storeId = null;
-        } else {
-            if (empty($validated['store_id'])) {
-                return back()
-                    ->withInput($request->except('password', 'password_confirmation'))
-                    ->withErrors([
-                        'store_id' => 'Debes seleccionar la tienda asignada para el perfil de Vendedor.',
-                    ]);
-            }
-            $storeId = $validated['store_id'];
-        }
 
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-            'role' => $validated['role'],
-            'store_id' => $storeId,
-        ]);
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+                'role' => 'admin',
+                'store_id' => null,
+            ]);
+        } else {
+            $user = DB::transaction(function () use ($validated) {
+                $baseSlug = Str::slug($validated['Nombre_Tienda']);
+                $slug = $baseSlug;
+                $counter = 1;
+                while (Store::where('slug', $slug)->exists()) {
+                    $slug = $baseSlug . '-' . $counter++;
+                }
+
+                $store = Store::create([
+                    'Nombre_Tienda' => $validated['Nombre_Tienda'],
+                    'tipo_tienda' => $validated['tipo_tienda'],
+                    'Direccion' => $validated['Direccion'],
+                    'Telefono' => $validated['Telefono'] ?? null,
+                    'slug' => $slug,
+                    'Email' => $validated['email'],
+                    'Estado_Activo' => true,
+                ]);
+
+                return User::create([
+                    'name' => $validated['name'],
+                    'email' => $validated['email'],
+                    'password' => Hash::make($validated['password']),
+                    'role' => 'vendedor',
+                    'store_id' => $store->id,
+                ]);
+            });
+        }
 
         Auth::login($user);
         $request->session()->regenerate();

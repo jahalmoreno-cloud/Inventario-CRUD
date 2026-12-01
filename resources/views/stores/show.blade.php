@@ -3,18 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $store->nombre_tienda }} - Productos</title>
+    <title>{{ $store->Nombre_Tienda }} - Productos</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-950 text-gray-100 min-h-screen p-6">
     <div class="max-w-4xl mx-auto space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-4 border-b border-gray-800 pb-4">
             <div>
-                <h1 class="text-2xl font-bold text-white">{{ $store->nombre_tienda }}</h1>
-                <p class="text-sm text-gray-400">
+                <div class="flex items-center gap-3">
+                    <h1 class="text-2xl font-bold text-white">{{ $store->Nombre_Tienda }}</h1>
+                    @if ($store->tipo_tienda)
+                        <span class="px-2.5 py-0.5 text-xs font-medium rounded-full bg-blue-950 text-blue-300 border border-blue-800">
+                            {{ $store->tipo_tienda }}
+                        </span>
+                    @endif
+                </div>
+                <p class="text-sm text-gray-400 mt-1">
                     Slug: {{ $store->slug }} &middot;
                     <span class="text-gray-300">{{ auth()->user()->name }}</span>
-                    ({{ auth()->user()->isAdmin() ? 'Administrador' : 'Vendedor' }})
+                    ({{ auth()->user()->isAdmin() ? 'Administrador' : 'Vendedor - Tienda Privada' }})
                 </p>
             </div>
             <div class="flex items-center gap-3">

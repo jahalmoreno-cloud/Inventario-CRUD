@@ -19,7 +19,7 @@ class UserController extends Controller
 
     public function create()
     {
-        $stores = Store::orderBy('nombre_tienda')->get();
+        $stores = Store::orderBy('Nombre_Tienda')->get();
         return view('users.create', compact('stores'));
     }
 
@@ -46,7 +46,7 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
-        $stores = Store::orderBy('nombre_tienda')->get();
+        $stores = Store::orderBy('Nombre_Tienda')->get();
         return view('users.edit', compact('user', 'stores'));
     }
 

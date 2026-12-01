@@ -52,7 +52,7 @@
                                     <option value="">-- Ninguna --</option>
                                     @foreach ($stores as $store)
                                         <option value="{{ $store->id }}" {{ old('store_id', $user->store_id) == $store->id ? 'selected' : '' }}>
-                                            {{ $store->nombre_tienda }}
+                                            {{ $store->Nombre_Tienda }}
                                         </option>
                                     @endforeach
                                 </select>

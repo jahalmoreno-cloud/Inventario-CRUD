@@ -12,8 +12,8 @@
             <div class="col-md-6">
                 <div class="card shadow-sm border-0">
                     <div class="card-body p-4">
-                        <h3 class="text-center mb-3">Crear Perfil</h3>
-                        <p class="text-muted text-center small mb-4">Regístrate como Vendedor o ingresa la clave de autorización para Administrador.</p>
+                        <h3 class="text-center mb-2">Crear Perfil</h3>
+                        <p class="text-muted text-center small mb-4">Crea tu tienda privada como Vendedor o ingresa la clave de Administrador.</p>
 
                         @if ($errors->any())
                             <div class="alert alert-danger">
@@ -40,21 +40,41 @@
                             <div class="mb-3">
                                 <label class="form-label">Tipo de perfil</label>
                                 <select name="role" id="roleSelect" class="form-select" required onchange="toggleRoleFields()">
-                                    <option value="vendedor" {{ old('role', 'vendedor') === 'vendedor' ? 'selected' : '' }}>Vendedor</option>
+                                    <option value="vendedor" {{ old('role', 'vendedor') === 'vendedor' ? 'selected' : '' }}>Vendedor (Crear mi tienda privada)</option>
                                     <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Administrador (Requiere contraseña especial)</option>
                                 </select>
                             </div>
 
-                            <div class="mb-3" id="storeField">
-                                <label class="form-label">Tienda asignada</label>
-                                <select name="store_id" class="form-select">
-                                    <option value="">-- Selecciona una tienda --</option>
-                                    @foreach ($stores as $store)
-                                        <option value="{{ $store->id }}" {{ old('store_id') == $store->id ? 'selected' : '' }}>
-                                            {{ $store->nombre_tienda }}
-                                        </option>
-                                    @endforeach
-                                </select>
+                            <div id="storeFields" class="border rounded p-3 mb-3 bg-white">
+                                <h6 class="fw-bold text-primary mb-3">Datos de tu tienda privada</h6>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Nombre de tu tienda</label>
+                                    <input type="text" name="Nombre_Tienda" class="form-control" value="{{ old('Nombre_Tienda') }}" placeholder="Ej: Variedades El Sol">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Tipo de tienda</label>
+                                    <select name="tipo_tienda" class="form-select">
+                                        <option value="">-- Selecciona el tipo de tienda --</option>
+                                        @php
+                                            $tipos = ['Abarrotes / Supermercado', 'Ropa y Calzado', 'Tecnología y Electrónica', 'Ferretería', 'Farmacia', 'Papelería', 'Restaurante / Comida', 'Cosméticos y Belleza', 'Otro'];
+                                        @endphp
+                                        @foreach ($tipos as $tipo)
+                                            <option value="{{ $tipo }}" {{ old('tipo_tienda') === $tipo ? 'selected' : '' }}>{{ $tipo }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Dirección</label>
+                                    <input type="text" name="Direccion" class="form-control" value="{{ old('Direccion') }}" placeholder="Ej: Calle 10 # 5-20">
+                                </div>
+
+                                <div class="mb-0">
+                                    <label class="form-label">Teléfono (opcional)</label>
+                                    <input type="text" name="Telefono" class="form-control" value="{{ old('Telefono') }}" placeholder="Ej: 3001234567">
+                                </div>
                             </div>
 
                             <div class="mb-3 d-none" id="adminCodeField">
@@ -73,11 +93,11 @@
                                 <input type="password" name="password_confirmation" class="form-control" required>
                             </div>
 
-                            <button type="submit" class="btn btn-primary w-100 mb-3">Registrarme</button>
+                            <button type="submit" class="btn btn-primary w-100 mb-3">Crear perfil</button>
                         </form>
 
                         <div class="text-center border-top pt-3">
-                            <a href="{{ route('login') }}" class="text-decoration-none small">← Volver a iniciar sesión</a>
+                            <a href="{{ route('login') }}" class="text-decoration-none small">&larr; Volver a iniciar sesión</a>
                         </div>
                     </div>
                 </div>
@@ -89,14 +109,14 @@
         function toggleRoleFields() {
             const role = document.getElementById('roleSelect').value;
             const adminField = document.getElementById('adminCodeField');
-            const storeField = document.getElementById('storeField');
+            const storeFields = document.getElementById('storeFields');
 
             if (role === 'admin') {
                 adminField.classList.remove('d-none');
-                storeField.classList.add('d-none');
+                storeFields.classList.add('d-none');
             } else {
                 adminField.classList.add('d-none');
-                storeField.classList.remove('d-none');
+                storeFields.classList.remove('d-none');
             }
         }
         document.addEventListener('DOMContentLoaded', toggleRoleFields);
