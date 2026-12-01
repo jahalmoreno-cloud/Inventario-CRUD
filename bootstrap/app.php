@@ -18,6 +18,6 @@ return Application::configure(basePath: dirname(__DIR__))
             'own.store' => EnsureOwnStore::class,
         ]);
     })
-    ->withExceptions(function (Middleware $exceptions): void {
+    ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();
