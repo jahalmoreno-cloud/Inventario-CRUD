@@ -8,13 +8,11 @@ use App\Models\Productos_Tienda;
 
 class Store extends Model
 {
-    //
-
-
     use HasFactory;
     protected $table = 'stores';
     protected $fillable = [
         'Nombre_Tienda',
+        'tipo_tienda',
         'Direccion',
         'Telefono',
         'slug',
@@ -27,6 +25,6 @@ class Store extends Model
     }
     public function productos()
     {
-    return $this->hasMany(Productos_Tienda::class, 'store_id');
+        return $this->hasMany(Productos_Tienda::class, 'store_id');
     }
 }

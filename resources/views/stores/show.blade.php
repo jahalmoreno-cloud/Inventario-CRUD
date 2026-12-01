@@ -3,19 +3,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $store->nombre }} - Productos</title>
+    <title>{{ $store->Nombre_Tienda }} - Productos</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-950 text-gray-100 min-h-screen p-6">
     <div class="max-w-4xl mx-auto space-y-6">
-        <div class="flex items-center justify-between border-b border-gray-800 pb-4">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-gray-800 pb-4">
             <div>
-                <h1 class="text-2xl font-bold text-white">{{ $store->nombre_tienda }}</h1>
-                <p class="text-sm text-gray-400">Slug: {{ $store->slug }}</p>
+                <div class="flex items-center gap-3">
+                    <h1 class="text-2xl font-bold text-white">{{ $store->Nombre_Tienda }}</h1>
+                    @if ($store->tipo_tienda)
+                        <span class="px-2.5 py-0.5 text-xs font-medium rounded-full bg-blue-950 text-blue-300 border border-blue-800">
+                            {{ $store->tipo_tienda }}
+                        </span>
+                    @endif
+                </div>
+                <p class="text-sm text-gray-400 mt-1">
+                    Slug: {{ $store->slug }} &middot;
+                    <span class="text-gray-300">{{ auth()->user()->name }}</span>
+                    ({{ auth()->user()->isAdmin() ? 'Administrador' : 'Vendedor - Tienda Privada' }})
+                </p>
             </div>
-            <a href="{{ route('stores.index') }}" class="px-4 py-2 rounded bg-gray-800 hover:bg-gray-700 text-sm text-gray-200">
-                ← Volver a tiendas
-            </a>
+            <div class="flex items-center gap-3">
+                @if (auth()->user()->isAdmin())
+                    <a href="{{ route('stores.index') }}" class="px-4 py-2 rounded bg-gray-800 hover:bg-gray-700 text-sm text-gray-200">
+                        &larr; Volver a tiendas
+                    </a>
+                @endif
+                <form method="POST" action="{{ route('logout') }}" class="inline">
+                    @csrf
+                    <button type="submit" class="px-4 py-2 rounded bg-red-600 hover:bg-red-500 text-sm text-white font-medium">
+                        Cerrar sesión
+                    </button>
+                </form>
+            </div>
         </div>
 
         @if (session('success'))
@@ -83,6 +104,7 @@
                             <th class="py-2 px-3">Precio</th>
                             <th class="py-2 px-3">Stock</th>
                             <th class="py-2 px-3">Estado</th>
+                            <th class="py-2 px-3 text-right">Acciones</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-800 text-sm">
@@ -98,10 +120,30 @@
                                         <span class="px-2 py-1 text-xs rounded bg-gray-800 text-gray-400 border border-gray-700">Inactivo</span>
                                     @endif
                                 </td>
+                                <td class="py-3 px-3 text-right">
+                                    <div class="inline-flex items-center gap-2">
+                                        <a href="{{ route('stores.productos.edit', [$store, $product]) }}"
+                                           class="px-3 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white text-xs font-medium">
+                                            Editar
+                                        </a>
+
+                                        <form action="{{ route('stores.productos.destroy', [$store, $product]) }}"
+                                              method="POST"
+                                              class="inline"
+                                              onsubmit="return confirm('¿Seguro que deseas eliminar este producto?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                    class="px-3 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-xs font-medium">
+                                                Eliminar
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="py-6 px-3 text-center text-gray-400">
+                                <td colspan="5" class="py-6 px-3 text-center text-gray-400">
                                     Aún no hay productos registrados en esta tienda.
                                 </td>
                             </tr>
