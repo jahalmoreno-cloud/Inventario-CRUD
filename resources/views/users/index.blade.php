@@ -65,7 +65,7 @@
                                     @if ($user->role === 'admin')
                                         <span class="text-muted small">Todas las tiendas</span>
                                     @else
-                                        {{ $user->store->Nombre_Tienda ?? 'Sin asignar' }}
+                                        {{ $user->store->nombre_tienda ?? 'Sin asignar' }}
                                     @endif
                                 </td>
                                 <td class="text-end">

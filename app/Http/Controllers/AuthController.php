@@ -43,7 +43,7 @@ class AuthController extends Controller
         if (Auth::check()) {
             return $this->redirectByRole(Auth::user());
         }
-        $stores = Store::orderBy('Nombre_Tienda')->get();
+        $stores = Store::orderBy('nombre_tienda')->get();
         return view('auth.register', compact('stores'));
     }
 
