@@ -39,8 +39,20 @@
                             <div class="mb-3">
                                 <label class="form-label">Rol del usuario</label>
                                 <select name="role" class="form-select" required>
-                                    <option value="vendedor" {{ old('role') === 'vendedor' ? 'selected' : '' }}>Vendedor (Consulta y registro de productos)</option>
+                                    <option value="vendedor" {{ old('role') === 'vendedor' ? 'selected' : '' }}>Vendedor (Solo su tienda)</option>
                                     <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Administrador (Acceso total)</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Tienda asignada (solo si es Vendedor)</label>
+                                <select name="store_id" class="form-select">
+                                    <option value="">-- Ninguna / Todas --</option>
+                                    @foreach ($stores as $store)
+                                        <option value="{{ $store->id }}" {{ old('store_id') == $store->id ? 'selected' : '' }}>
+                                            {{ $store->Nombre_Tienda }}
+                                        </option>
+                                    @endforeach
                                 </select>
                             </div>
 

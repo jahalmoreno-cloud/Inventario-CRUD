@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Store;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,13 +13,14 @@ class UserController extends Controller
 {
     public function index()
     {
-        $users = User::orderBy('id', 'desc')->get();
+        $users = User::with('store')->orderBy('id', 'desc')->get();
         return view('users.index', compact('users'));
     }
 
     public function create()
     {
-        return view('users.create');
+        $stores = Store::orderBy('Nombre_Tienda')->get();
+        return view('users.create', compact('stores'));
     }
 
     public function store(Request $request)
@@ -28,6 +30,7 @@ class UserController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
             'role' => ['required', Rule::in(['admin', 'vendedor'])],
+            'store_id' => ['nullable', 'exists:stores,id'],
         ]);
 
         User::create([
@@ -35,6 +38,7 @@ class UserController extends Controller
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
             'role' => $validated['role'],
+            'store_id' => $validated['role'] === 'vendedor' ? ($validated['store_id'] ?? null) : null,
         ]);
 
         return redirect()->route('users.index')->with('success', 'Usuario creado correctamente.');
@@ -42,7 +46,8 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
-        return view('users.edit', compact('user'));
+        $stores = Store::orderBy('Nombre_Tienda')->get();
+        return view('users.edit', compact('user', 'stores'));
     }
 
     public function update(Request $request, User $user)
@@ -52,12 +57,14 @@ class UserController extends Controller
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'password' => ['nullable', 'string', 'min:6', 'confirmed'],
             'role' => ['required', Rule::in(['admin', 'vendedor'])],
+            'store_id' => ['nullable', 'exists:stores,id'],
         ]);
 
         $data = [
             'name' => $validated['name'],
             'email' => $validated['email'],
             'role' => $validated['role'],
+            'store_id' => $validated['role'] === 'vendedor' ? ($validated['store_id'] ?? null) : null,
         ];
 
         if (!empty($validated['password'])) {

@@ -15,6 +15,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'store_id',
     ];
 
     protected $hidden = [
@@ -38,5 +39,10 @@ class User extends Authenticatable
     public function isVendedor(): bool
     {
         return $this->role === 'vendedor';
+    }
+
+    public function store()
+    {
+        return $this->belongsTo(Store::class);
     }
 }

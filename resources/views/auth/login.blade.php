@@ -12,7 +12,7 @@
             <div class="col-md-5">
                 <div class="card shadow-sm border-0">
                     <div class="card-body p-4">
-                        <h3 class="text-center mb-4">Acceso al Sistema</h3>
+                        <h3 class="text-center mb-4">Inventario CRUD</h3>
 
                         @if ($errors->any())
                             <div class="alert alert-danger">
@@ -32,13 +32,15 @@
                                 <input type="password" name="password" id="password" class="form-control" required>
                             </div>
 
-                            <div class="form-check mb-3">
-                                <input type="checkbox" name="remember" id="remember" class="form-check-input">
-                                <label for="remember" class="form-check-label">Recordarme</label>
-                            </div>
-
-                            <button type="submit" class="btn btn-primary w-100">Entrar</button>
+                            <button type="submit" class="btn btn-primary w-100 mb-3">Ingresar</button>
                         </form>
+
+                        <div class="text-center border-top pt-3">
+                            <span class="text-muted small">¿No tienes cuenta?</span>
+                            <a href="{{ route('register') }}" class="btn btn-outline-secondary btn-sm w-100 mt-2">
+                                Crear perfil
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>

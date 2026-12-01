@@ -46,6 +46,18 @@
                                 </select>
                             </div>
 
+                            <div class="mb-3">
+                                <label class="form-label">Tienda asignada (solo si es Vendedor)</label>
+                                <select name="store_id" class="form-select">
+                                    <option value="">-- Ninguna --</option>
+                                    @foreach ($stores as $store)
+                                        <option value="{{ $store->id }}" {{ old('store_id', $user->store_id) == $store->id ? 'selected' : '' }}>
+                                            {{ $store->Nombre_Tienda }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
                             <hr>
                             <p class="text-muted small">Deja las contraseñas en blanco si no deseas cambiarla.</p>
 

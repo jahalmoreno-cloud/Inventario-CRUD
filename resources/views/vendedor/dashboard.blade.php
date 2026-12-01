@@ -8,18 +8,18 @@
 </head>
 <body class="bg-light">
     <nav class="navbar navbar-dark bg-dark px-4">
-        <span class="navbar-brand">Inventario CRUD | Vendedor: {{ auth()->user()->name }}</span>
+        <span class="navbar-brand">Inventario CRUD - Vendedor</span>
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" class="btn btn-outline-light btn-sm">Cerrar sesión</button>
         </form>
     </nav>
 
-    <div class="container py-4">
-        <div class="alert alert-info">
-            Bienvenido, <strong>{{ auth()->user()->name }}</strong>. Tienes acceso de <strong>Vendedor</strong> para consultar tiendas y registrar productos en inventario.
+    <div class="container py-5">
+        <div class="alert alert-warning shadow-sm">
+            <h4>Hola, {{ auth()->user()->name }}</h4>
+            <p class="mb-0">Aún no tienes una tienda asignada. Pídele a un administrador que te asigne tu tienda desde la gestión de usuarios.</p>
         </div>
-        <a href="{{ route('stores.index') }}" class="btn btn-primary">Ver Tiendas e Inventario</a>
     </div>
 </body>
 </html>

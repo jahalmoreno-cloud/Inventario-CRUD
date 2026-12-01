@@ -44,6 +44,7 @@
                             <th>Nombre</th>
                             <th>Correo</th>
                             <th>Rol</th>
+                            <th>Tienda Asignada</th>
                             <th class="text-end">Acciones</th>
                         </tr>
                     </thead>
@@ -58,6 +59,13 @@
                                         <span class="badge bg-primary">Administrador</span>
                                     @else
                                         <span class="badge bg-secondary">Vendedor</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    @if ($user->role === 'admin')
+                                        <span class="text-muted small">Todas las tiendas</span>
+                                    @else
+                                        {{ $user->store->Nombre_Tienda ?? 'Sin asignar' }}
                                     @endif
                                 </td>
                                 <td class="text-end">
