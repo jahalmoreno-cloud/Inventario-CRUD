@@ -19,7 +19,15 @@ class UserController extends Controller
 
     public function create()
     {
-        $stores = Store::orderBy('Nombre_Tienda')->get();
+        // Solo mostrar tiendas que aún no tienen un vendedor asignado
+        $assignedStoreIds = User::where('role', 'vendedor')
+            ->whereNotNull('store_id')
+            ->pluck('store_id');
+
+        $stores = Store::whereNotIn('id', $assignedStoreIds)
+            ->orderBy('Nombre_Tienda')
+            ->get();
+
         return view('users.create', compact('stores'));
     }
 
@@ -30,7 +38,13 @@ class UserController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
             'role' => ['required', Rule::in(['admin', 'vendedor'])],
-            'store_id' => ['nullable', 'exists:stores,id'],
+            'store_id' => [
+                'nullable',
+                'exists:stores,id',
+                Rule::unique('users', 'store_id')->where(fn ($q) => $q->where('role', 'vendedor')),
+            ],
+        ], [
+            'store_id.unique' => 'Esa tienda ya está asignada a otro vendedor. Cada vendedor debe tener su bloque único y privado.',
         ]);
 
         User::create([
@@ -46,7 +60,16 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
-        $stores = Store::orderBy('Nombre_Tienda')->get();
+        // Mostrar la tienda actual de este usuario + las tiendas que no pertenecen a nadie más
+        $assignedStoreIds = User::where('role', 'vendedor')
+            ->whereNotNull('store_id')
+            ->where('id', '!=', $user->id)
+            ->pluck('store_id');
+
+        $stores = Store::whereNotIn('id', $assignedStoreIds)
+            ->orderBy('Nombre_Tienda')
+            ->get();
+
         return view('users.edit', compact('user', 'stores'));
     }
 
@@ -57,7 +80,15 @@ class UserController extends Controller
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'password' => ['nullable', 'string', 'min:6', 'confirmed'],
             'role' => ['required', Rule::in(['admin', 'vendedor'])],
-            'store_id' => ['nullable', 'exists:stores,id'],
+            'store_id' => [
+                'nullable',
+                'exists:stores,id',
+                Rule::unique('users', 'store_id')
+                    ->where(fn ($q) => $q->where('role', 'vendedor'))
+                    ->ignore($user->id),
+            ],
+        ], [
+            'store_id.unique' => 'Esa tienda ya pertenece a otro vendedor. Cada vendedor debe tener su propio bloque único.',
         ]);
 
         $data = [

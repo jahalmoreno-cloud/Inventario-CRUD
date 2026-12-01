@@ -44,7 +44,7 @@
                             <th>Nombre</th>
                             <th>Correo</th>
                             <th>Rol</th>
-                            <th>Tienda Asignada</th>
+                            <th>Tienda Privada (Bloque Único)</th>
                             <th class="text-end">Acciones</th>
                         </tr>
                     </thead>
@@ -63,9 +63,14 @@
                                 </td>
                                 <td>
                                     @if ($user->role === 'admin')
-                                        <span class="text-muted small">Todas las tiendas</span>
+                                        <span class="text-muted small">Acceso global</span>
+                                    @elseif ($user->store)
+                                        <strong>{{ $user->store->Nombre_Tienda }}</strong>
+                                        @if ($user->store->tipo_tienda)
+                                            <span class="badge bg-info text-dark ms-1">{{ $user->store->tipo_tienda }}</span>
+                                        @endif
                                     @else
-                                        {{ $user->store->Nombre_Tienda ?? 'Sin asignar' }}
+                                        <span class="text-danger small">Sin asignar</span>
                                     @endif
                                 </td>
                                 <td class="text-end">
