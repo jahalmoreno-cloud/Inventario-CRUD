@@ -26,10 +26,21 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::resource('users', UserController::class)->except(['show']);
 });
 
-// Rutas de detalle de tienda (Admin ve todas; Vendedor solo su propia tienda)
+// Rutas de detalle de tienda y CRUD de productos (Admin ve todas; Vendedor solo su propia tienda)
 Route::middleware(['auth', 'role:admin,vendedor', 'own.store'])->group(function () {
     Route::get('stores/{store}', [StoreController::class, 'show'])->name('stores.show');
-    Route::post('stores/{store}/productos', [ProductostiendaController::class, 'store'])->name('stores.productos.store');
+
+    Route::post('stores/{store}/productos', [ProductostiendaController::class, 'store'])
+        ->name('stores.productos.store');
+
+    Route::get('stores/{store}/productos/{producto}/edit', [ProductostiendaController::class, 'edit'])
+        ->name('stores.productos.edit');
+
+    Route::put('stores/{store}/productos/{producto}', [ProductostiendaController::class, 'update'])
+        ->name('stores.productos.update');
+
+    Route::delete('stores/{store}/productos/{producto}', [ProductostiendaController::class, 'destroy'])
+        ->name('stores.productos.destroy');
 });
 
 // Panel de respaldo del Vendedor (cuando aún no tiene tienda asignada)

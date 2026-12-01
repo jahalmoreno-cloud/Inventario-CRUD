@@ -104,6 +104,7 @@
                             <th class="py-2 px-3">Precio</th>
                             <th class="py-2 px-3">Stock</th>
                             <th class="py-2 px-3">Estado</th>
+                            <th class="py-2 px-3 text-right">Acciones</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-800 text-sm">
@@ -119,10 +120,30 @@
                                         <span class="px-2 py-1 text-xs rounded bg-gray-800 text-gray-400 border border-gray-700">Inactivo</span>
                                     @endif
                                 </td>
+                                <td class="py-3 px-3 text-right">
+                                    <div class="inline-flex items-center gap-2">
+                                        <a href="{{ route('stores.productos.edit', [$store, $product]) }}"
+                                           class="px-3 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white text-xs font-medium">
+                                            Editar
+                                        </a>
+
+                                        <form action="{{ route('stores.productos.destroy', [$store, $product]) }}"
+                                              method="POST"
+                                              class="inline"
+                                              onsubmit="return confirm('¿Seguro que deseas eliminar este producto?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                    class="px-3 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-xs font-medium">
+                                                Eliminar
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="py-6 px-3 text-center text-gray-400">
+                                <td colspan="5" class="py-6 px-3 text-center text-gray-400">
                                     Aún no hay productos registrados en esta tienda.
                                 </td>
                             </tr>
